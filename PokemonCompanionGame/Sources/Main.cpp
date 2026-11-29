@@ -1,18 +1,34 @@
 #include <iostream>
 #include <conio.h>              // _kbhit(), _getch()
+#include <vector>
+#include <cstdlib>
+#include <ctime>
 #include <windows.h>            // SetConsoleOutputCP, Sleep
 #include "Type_Effectiveness.h" // 타입상성표 헤더파일
-//#include "Skill_manage.h"         // 스킬풀 헤더파일
+#include "Skill_manage.h"         // 스킬풀 헤더파일
 #include "Guide.h"              // 가이드표 헤더파일
-//#include "Player_info.h"        // 플레이어 정보 헤더파일
-//#include "Pokemon_classes.h"
+#include "Player_info.h"        // 플레이어 정보 헤더파일
+#include "Pokemon_classes.h"
 #include "Map.h"
+#include "BattleLogic.h"
+#include "MapEvent.h"
 using namespace std;
 
 int main()
 {
+    srand(static_cast<unsigned int>(time(nullptr))); // 데미지 난수/포획 확률용 시드 초기화
+
     SetConsoleOutputCP(65001);
     SetConsoleCP(65001);
+
+    // --- [테스트 초기 설정] PC 및 파티에 10레벨 피카츄 1마리 지급 ---
+    vector<PokemonInstance> pcBox;
+    vector<PokemonInstance> playerParty;
+
+    PokemonInstance starter("피카츄", 10);
+    pcBox.push_back(starter);
+    playerParty.push_back(starter);
+    // --------------------------------------------------------------
 
     MapData gameMap;
     initMap(gameMap);
@@ -20,6 +36,12 @@ int main()
     // 사용자 시작 위치: 맵 정가운데
     int playerX = MAP_WIDTH / 2;
     int playerY = MAP_HEIGHT / 2;
+
+    // --- [테스트용 야생 파이리(Lv.5) 조우 좌표] ---
+    // 시작 위치에서 오른쪽으로 2칸 이동하면 바로 만날 수 있게 배치 (맵 벽이 아닌 좌표로 자유롭게 변경 가능)
+    const int testWildX = (MAP_WIDTH / 2) + 2;
+    const int testWildY = MAP_HEIGHT / 2;
+    // ----------------------------------------------
 
     bool isPlaying = true; // 게임 플레이 화면 상태
 
@@ -127,6 +149,17 @@ int main()
                 if (inputChar != '\0' && handlePlayerInput(gameMap, playerX, playerY, inputChar))
                 {
                     renderGameScreen(gameMap, playerX, playerY);
+
+                    // --- [테스트용 야생 파이리(Lv.5) 조우 체크] ---
+                    if (playerX == testWildX && playerY == testWildY)
+                    {
+                        PokemonInstance wildCharmander("파이리", 5);
+                        onReachWildPokemonTile(playerParty, pcBox, wildCharmander);
+
+                        // 배틀이 끝나고 돌아오면 맵 화면 다시 그리기
+                        renderGameScreen(gameMap, playerX, playerY);
+                    }
+                    // ---------------------------------------------
                 }
             }
         }

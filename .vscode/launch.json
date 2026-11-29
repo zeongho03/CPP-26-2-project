@@ -8,10 +8,10 @@
             "name": "C/C++: g++.exe build active file",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${fileDirname}\\${fileBasenameNoExtension}",//원래 뒤에 거 : TestGame.exe
+            "program": "${workspaceFolder}/PokemonCompanionGame/Sources/Test.exe",//원래 뒤에 거 : TestGame.exe
             "args": [],
             "stopAtEntry": false,
-            "cwd": "${fileDirname}",
+            "cwd": "${workspaceFolder}/PokemonCompanionGame/Sources",
             "environment": [],
             "externalConsole": true,
             "MIMode": "gdb",

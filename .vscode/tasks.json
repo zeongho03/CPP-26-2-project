@@ -6,15 +6,21 @@
             "command": "C:\\msys64\\ucrt64\\bin\\g++.exe",
             "args": [
                 "-fdiagnostics-color=always",
-                "-finput-charset=utf-8",
-                "-fexec-charset=utf-8",
                 "-g",
-                "${file}",
+                "${workspaceFolder}/PokemonCompanionGame/Sources/Main.cpp",
+                "${workspaceFolder}/PokemonCompanionGame/Sources/BattleLogic.cpp",
+                "${workspaceFolder}/PokemonCompanionGame/Sources/Pokemon_classes.cpp",
+                "${workspaceFolder}/PokemonCompanionGame/Sources/Skill_manage.cpp",
+                "${workspaceFolder}/PokemonCompanionGame/Sources/Map.cpp",
+                "${workspaceFolder}/PokemonCompanionGame/Sources/MapEvent.cpp",
+                "${workspaceFolder}/PokemonCompanionGame/Sources/Player_info.cpp",
+                "${workspaceFolder}/PokemonCompanionGame/Sources/Type_Effectiveness.cpp",
+                "${workspaceFolder}/PokemonCompanionGame/Sources/Guide.cpp",
                 "-o",
-                "${fileDirname}\\${fileBasenameNoExtension}.exe"
+                "${workspaceFolder}/PokemonCompanionGame/Sources/Test.exe"
             ],
             "options": {
-                "cwd": "${fileDirname}"
+                "cwd": "${workspaceFolder}/PokemonCompanionGame/Sources"
             },
             "problemMatcher": [
                 "$gcc"
