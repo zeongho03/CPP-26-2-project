@@ -66,7 +66,7 @@ PokemonInstance::PokemonInstance(string pokemonName, int startLevel)
     {
         if (i < learnableSkills.size() && i < 2)
         {
-            skillSet[i] = {learnableSkills[i], "노말", "", 40, 35, 0, 0};
+            skillSet[i] = getSkillData(learnableSkills[i]);
         }
         else
         {

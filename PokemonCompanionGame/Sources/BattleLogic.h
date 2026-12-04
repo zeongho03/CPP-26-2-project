@@ -7,6 +7,7 @@
 #include <algorithm>
 #include "Pokemon_classes.h"
 #include "Skill_manage.h"
+#include "pokemon_pixelArt.h"
 
 using namespace std;
 
@@ -31,7 +32,7 @@ private:
     int playerActiveIdx;
     int enemyActiveIdx;
     int turnCount;
-    bool showSkillMenu; // 1번(싸운다) 선택 시 좌측 하단 2x2 커맨드를 스킬1~4로 전환
+    bool showSkillMenu = false; // 1번(싸운다) 선택 시 좌측 하단 2x2 커맨드를 스킬1~4로 전환
 
     StatRanks playerRanks;
     StatRanks enemyRanks;

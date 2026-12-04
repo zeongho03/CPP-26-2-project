@@ -1,6 +1,49 @@
 #include "BattleLogic.h"
 #include "Pokemon_classes.h"
+#include "pokemon_pixelArt.h"
 
+static int getConsoleDisplayWidth(const string &str)
+{
+    int width = 0;
+    for (size_t i = 0; i < str.size();)
+    {
+        unsigned char c = static_cast<unsigned char>(str[i]);
+        if (c < 0x80)
+        {
+            width += 1;
+            i += 1;
+        }
+        else if ((c & 0xE0) == 0xC0)
+        {
+            width += 2;
+            i += 2;
+        }
+        else if ((c & 0xF0) == 0xE0)
+        {
+            width += 2;
+            i += 3;
+        }
+        else
+        {
+            width += 2;
+            i += 4;
+        }
+    }
+    return width;
+}
+
+// 픽셀아트 줄을 제외한 일반 텍스트 줄의 화면 폭을 맞추는 헬퍼 2, 3
+static string padRightDisplay(const string &text, int targetWidth)
+{
+    int w = getConsoleDisplayWidth(text);
+    return text + string(max(0, targetWidth - w), ' ');
+}
+static string padLeftDisplay(const string &text, int targetWidth)
+{
+    int w = getConsoleDisplayWidth(text);
+    return string(max(0, targetWidth - w), ' ') + text;
+}
+//ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
 BattleSystem::BattleSystem(vector<PokemonInstance> *playerTeam, vector<PokemonInstance> *enemyTeam, bool wildBattle)
 {
     playerParty = playerTeam;
@@ -13,7 +56,7 @@ BattleSystem::BattleSystem(vector<PokemonInstance> *playerTeam, vector<PokemonIn
     playerRanks.reset();
     enemyRanks.reset();
 }
-
+//ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
 void BattleSystem::addLog(const string &msg)
 {
     battleLogs.push_back(msg);
@@ -22,7 +65,7 @@ void BattleSystem::addLog(const string &msg)
         battleLogs.erase(battleLogs.begin());
     }
 }
-
+//ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
 int BattleSystem::findFirstHealthyIndex(const vector<PokemonInstance> &party) const
 {
     for (size_t i = 0; i < party.size(); ++i)
@@ -35,7 +78,7 @@ int BattleSystem::findFirstHealthyIndex(const vector<PokemonInstance> &party) co
     }
     return -1;
 }
-
+//ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
 // [요구사항 (2)] 랭크 보정 배율 계산 (-6 ~ +6)
 double BattleSystem::getStatMultiplier(int rank) const
 {
@@ -49,7 +92,7 @@ double BattleSystem::getStatMultiplier(int rank) const
         return 2.0 / (2.0 - clamped);
     }
 }
-
+//ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
 // [요구사항 (2), (11)] 랭크 변화 적용
 // 공격/특공 통합(1 또는 3 -> atk), 방어/특방 통합(2 또는 4 -> def), 스피드(5 -> spd)
 void BattleSystem::applyStatChange(int statType, int value, bool targetIsPlayer)
@@ -96,7 +139,7 @@ void BattleSystem::applyStatChange(int statType, int value, bool targetIsPlayer)
         }
     }
 }
-
+//ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
 // [요구사항 (3)] 타입 상성 배율 계산
 double BattleSystem::getTypeEffectiveness(const string &moveType, const vector<string> &defenderTypes) const
 {
@@ -183,7 +226,7 @@ double BattleSystem::getTypeEffectiveness(const string &moveType, const vector<s
 
     return totalMult;
 }
-
+//ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
 // [요구사항 (4), (11)] 공식 기반 데미지 계산식 (통합된 공격/방어 스탯 및 랭크 적용)
 int BattleSystem::calculateDamage(const PokemonInstance &attacker, const PokemonInstance &defender, const Skill &skill, bool isPlayerAttacker)
 {
@@ -238,7 +281,7 @@ int BattleSystem::calculateDamage(const PokemonInstance &attacker, const Pokemon
 
     return finalDamage;
 }
-
+//ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
 // 스킬사용
 void BattleSystem::executeSkill(PokemonInstance &attacker, PokemonInstance &defender, int skillIndex, bool isPlayerAttacker, bool &battleEnded, bool &playerWon)
 {
@@ -257,7 +300,6 @@ void BattleSystem::executeSkill(PokemonInstance &attacker, PokemonInstance &defe
     }
     skill.pp--;
     addLog("[" + attacker.getName() + "]의 [" + skill.name + "]!");
-
     // [요구사항 (11)] physical / special 모두 통합 공격/방어 데미지 공식으로 처리
     if (skill.category == "physical" || skill.category == "special" || skill.category == "attack")
     {
@@ -292,8 +334,9 @@ void BattleSystem::executeSkill(PokemonInstance &attacker, PokemonInstance &defe
             playerWon = isPlayerAttacker;
         }
     }
-}
 
+}
+//ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
 // [요구사항 (8), (10)] 쓰러진 쪽의 다음 출전 가능 포켓몬 전환 (없으면 false 반환)
 bool BattleSystem::handleFaintedActive(bool isPlayerSide)
 {
@@ -357,7 +400,7 @@ bool BattleSystem::handleFaintedActive(bool isPlayerSide)
         }
     }
 }
-
+//ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
 // [요구사항 (8)] 행동 2번(포켓몬 교체) 시 HP 0인 포켓몬 선택 불가 처리
 bool BattleSystem::switchPlayerPokemonMenu()
 {
@@ -396,7 +439,7 @@ bool BattleSystem::switchPlayerPokemonMenu()
     addLog("[" + (*playerParty)[playerActiveIdx].getName() + "]으로 교체했다!");
     return true;
 }
-
+//ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
 // [요구사항 (5)] 4. 도망가기 선택 시 확인 절차
 bool BattleSystem::confirmAndTryEscape()
 {
@@ -415,7 +458,7 @@ bool BattleSystem::confirmAndTryEscape()
         return false;
     }
 }
-
+//ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
 // [요구사항 (6)] 배틀 중간 포획 시 확률 = ((전체hp - 현재hp) / 전체hp)
 bool BattleSystem::tryCaptureWildPokemon(vector<PokemonInstance> *pcBox)
 {
@@ -473,6 +516,9 @@ void BattleSystem::renderBattleUI() const
 {
     system("cls");
 
+    const int SCREEN_W = 146; // 전체 기준 폭 (오른쪽 테두리 없음)
+    const int ART_ROWS = 22;  // 픽셀아트 영역 세로 줄 수
+    const int LEFT_PANEL_W = 72;
     const PokemonInstance &pMon = (*playerParty)[playerActiveIdx];
     const PokemonInstance &eMon = (*enemyParty)[enemyActiveIdx];
 
@@ -492,11 +538,12 @@ void BattleSystem::renderBattleUI() const
             eTypes += "/";
     }
 
-    string topRight1 = eMon.getName() + " (" + eTypes + ")";
-    string topRight2 = to_string(eMon.currentHp) + " / " + to_string(eMon.getMaxHp());
+    string topRight1 = "[적] Lv." + to_string(eMon.level) + " " + eMon.getName() + " (" + eTypes + ")";
+    string topRight2 = "HP : " + to_string(eMon.currentHp) + " / " + to_string(eMon.getMaxHp());
 
-    string botLeftTop1 = pMon.getName() + " (" + pTypes + ")";
-    string botLeftTop2 = to_string(pMon.currentHp) + " / " + to_string(pMon.getMaxHp());
+    string botLeftInfo = "[나] Lv." + to_string(pMon.level) + " " + pMon.getName() + " (" + pTypes + ")   HP : " + to_string(pMon.currentHp) + " / " + to_string(pMon.getMaxHp());
+    const vector<string> &art = getPokemonArtByName(eMon.getName());
+    int artTopOffset = max(0, (ART_ROWS - static_cast<int>(art.size())) / 2);
 
     // 좌측 하단 2x2 칸: 1번 선택 시 스킬1~스킬4, 기본 화면에서는 1~4 커맨드
     string c11 = showSkillMenu ? (pMon.skillSet[0].name.empty() ? "(비어있음)" : pMon.skillSet[0].name) : "1. 싸운다";
@@ -505,30 +552,55 @@ void BattleSystem::renderBattleUI() const
     string c22 = showSkillMenu ? (pMon.skillSet[3].name.empty() ? "(비어있음)" : pMon.skillSet[3].name) : "4. 도망간다";
 
     // 우측 배틀 로그 영역 채우기
-    string logBox[5];
-    logBox[0] = "|ㅡㅡㅡㅡㅡㅡㅡ배틀 로그ㅡㅡㅡㅡㅡㅡ|";
+    string logBox[7];
+    logBox[0] = "================ 배틀 로그 ================";
     logBox[1] = "| ---Turn " + to_string(turnCount) + "---";
-    int idx = static_cast<int>(battleLogs.size()) - 1;
-    for (int i = 4; i >= 2; --i)
+    for (int i = 0; i < 5; ++i)
     {
-        logBox[i] = (idx >= 0) ? ("| " + battleLogs[idx--]) : "|";
+        if (i < static_cast<int>(battleLogs.size()))
+        {
+            logBox[i + 2] = " > " + battleLogs[i];
+        }
+        else
+        {
+            logBox[i + 2] = "";
+        }
     }
 
-    cout << "ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ\n";
-    cout << "| " << left << setw(46) << "" << right << setw(35) << topRight1 << " |\n";
-    cout << "| " << left << setw(46) << "" << right << setw(35) << topRight2 << " |\n";
-    cout << "|                                                                                   |\n";
-    cout << "|                                (이미지 또는 아스키아트)                         |\n";
-    cout << "|                                       /\\_/\\                                       |\n";
-    cout << "|                                      ( o.o )                                      |\n";
-    cout << "|                                       > ^ <                                       |\n";
-    cout << "| " << left << setw(45) << "" << left << setw(36) << logBox[0] << " |\n";
-    cout << "| " << left << setw(45) << botLeftTop1 << left << setw(36) << logBox[1] << " |\n";
-    cout << "| ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ  " << left << setw(36) << logBox[2] << " |\n";
-    cout << "| " << left << setw(14) << c11 << "| " << left << setw(14) << c12 << "  " << left << setw(36) << logBox[3] << " |\n";
-    cout << "| ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ  " << left << setw(36) << logBox[4] << " |\n";
-    cout << "| " << left << setw(14) << c21 << "| " << left << setw(14) << c22 << "                                      |\n";
-    cout << "ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ\n";
+    // 1. 상단 적 정보
+    cout << string(SCREEN_W, '-') << "\n";
+    cout << padLeftDisplay(topRight1, SCREEN_W) << "\n";
+    cout << padLeftDisplay(topRight2, SCREEN_W) << "\n";
+
+    // 2. 중앙 픽셀아트 영역
+    for (int row = 0; row < ART_ROWS; ++row)
+    {
+        int artIdx = row - artTopOffset;
+        if (artIdx >= 0 && artIdx < static_cast<int>(art.size()))
+        {
+            cout << "                                                                                     "; // 좌측 여백 (원하는 위치에 맞게 공백 수 조절)
+            printPixelArtRow(art[artIdx]);
+            cout << "\n";
+        }
+        else
+        {
+            cout << "\n";
+        }
+    }
+
+    // 3. 하단 좌측(내 정보 & 2x2 커맨드) / 우측(배틀 로그)
+    cout << padRightDisplay(botLeftInfo, LEFT_PANEL_W) << "| " << logBox[0] << "\n";
+    cout << padRightDisplay(string(LEFT_PANEL_W - 1, '-'), LEFT_PANEL_W) << "| " << logBox[1] << "\n";
+
+    string row1Menu = " " + padRightDisplay(c11, 34) + " | " + padRightDisplay(c12, 34);
+    string row2Menu = " " + padRightDisplay(c21, 34) + " | " + padRightDisplay(c22, 34);
+
+    cout << padRightDisplay(row1Menu, LEFT_PANEL_W) << "| " << logBox[2] << "\n";
+    cout << padRightDisplay(string(LEFT_PANEL_W - 1, '-'), LEFT_PANEL_W) << "| " << logBox[3] << "\n";
+    cout << padRightDisplay(row2Menu, LEFT_PANEL_W) << "| " << logBox[4] << "\n";
+    cout << string(LEFT_PANEL_W, ' ') << "| " << logBox[5] << "\n";
+    cout << string(LEFT_PANEL_W, ' ') << "| " << logBox[6] << "\n";
+    cout << string(SCREEN_W, '-') << "\n";
 }
 
 bool BattleSystem::startBattle(vector<PokemonInstance> *pcBoxPtr)
@@ -613,9 +685,18 @@ bool BattleSystem::startBattle(vector<PokemonInstance> *pcBoxPtr)
             double pSpd = pBaseSpd * getStatMultiplier(playerRanks.spd);
             double eSpd = eBaseSpd * getStatMultiplier(enemyRanks.spd);
             bool playerFirst = false;
-            if (pSpd > eSpd) {playerFirst = true;}
-            else if (pSpd < eSpd) {playerFirst = false;}
-            else {playerFirst = (rand() % 2 == 0);} // 스피드 같을 시 난수 추첨
+            if (pSpd > eSpd)
+            {
+                playerFirst = true;
+            }
+            else if (pSpd < eSpd)
+            {
+                playerFirst = false;
+            }
+            else
+            {
+                playerFirst = (rand() % 2 == 0);
+            } // 스피드 같을 시 난수 추첨
 
             if (playerFirst)
             {
