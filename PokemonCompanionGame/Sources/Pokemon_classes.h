@@ -33,6 +33,7 @@ public:
     int getAtk() const { return baseData.baseAtk; }
     int getDef() const { return baseData.baseDef; }
     int getSpd() const { return baseData.baseSpd; }
+    int getLevel() const { return level; }
 
     //// [요구사항 (8)] HP 0 여부 확인 (파티 편성은 가능하되, 배틀 출전/교체 불가 판정용)
     bool isFainted() const { return currentHp <= 0; }
