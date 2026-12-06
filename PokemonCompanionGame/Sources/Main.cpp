@@ -7,7 +7,6 @@
 #include "Type_Effectiveness.h" // 타입상성표 헤더파일
 #include "Skill_manage.h"         // 스킬풀 헤더파일
 #include "Guide.h"              // 가이드표 헤더파일
-#include "Player_info.h"        // 플레이어 정보 헤더파일
 #include "Pokemon_classes.h"
 #include "Map.h"
 #include "BattleLogic.h"
