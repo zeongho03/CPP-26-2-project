@@ -11,6 +11,7 @@
 #include "Map.h"
 #include "BattleLogic.h"
 #include "MapEvent.h"
+#include "PartyPcUI.h"
 using namespace std;
 
 int main()
@@ -25,7 +26,7 @@ int main()
     vector<PokemonInstance> playerParty;
 
     PokemonInstance starter("피카츄", 10);
-    pcBox.push_back(starter);
+    
     playerParty.push_back(starter);
     // --------------------------------------------------------------
 
@@ -70,6 +71,10 @@ int main()
                     cout << "ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ\n";
                     cout << "|    상성표[T]     |\n";
                     cout << "ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ\n";
+                    cout << "|      PC[P]       |\n";
+                    cout << "ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ\n";
+                    cout << "|     파티[M]      |\n";
+                    cout << "ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ\n";
                     cout << "|     종료[X]      |\n";
                     cout << "ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ\n";
                     cout << "(메뉴 나가기: ESC)\n";
@@ -99,6 +104,14 @@ int main()
                     else if (menuKey == 88 || menuKey == 120) // X 또는 x 입력
                     {
                         isPlaying = false;
+                        inMenu = false;
+                    }
+                    else if (menuKey == 'p' || menuKey == 'P') {
+                    openPcUI(gameMap, playerX, playerY, pcBox, playerParty);
+                    inMenu = false;
+                    }
+                    else if (menuKey == 'm' || menuKey == 'M') {
+                        openPartyUI(gameMap, playerX, playerY, pcBox, playerParty);
                         inMenu = false;
                     }
                     else

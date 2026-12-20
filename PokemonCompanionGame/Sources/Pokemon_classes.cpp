@@ -8,7 +8,7 @@ using namespace std;
 PokemonData getPokemonMasterData(const string& name) {
     // 전기 계열
     if (name == "피카츄")
-        return PokemonData{"피카츄", {"전기"}, 35, 55, 30, 90};
+        return PokemonData{"피카츄", {"전기"}, 40, 55, 30, 90};
     if (name == "라이츄")
         return PokemonData{"라이츄", {"전기"}, 60, 90, 55, 110};
 

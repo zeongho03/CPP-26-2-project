@@ -1,5 +1,9 @@
 #pragma once
+#include <string>
+#include <vector>
+#include "Pokemon_classes.h"
 
+using namespace std;
 void configurePartyFromPC(const vector<PokemonInstance>& pcBox, vector<PokemonInstance>& activeParty);
 
 // 맵에 배치할 야생 포켓몬 스폰 정보

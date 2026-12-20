@@ -16,6 +16,7 @@
                 "${workspaceFolder}/PokemonCompanionGame/Sources/Type_Effectiveness.cpp",
                 "${workspaceFolder}/PokemonCompanionGame/Sources/Guide.cpp",
                 "${workspaceFolder}/PokemonCompanionGame/Sources/pokemon_pixelArt.cpp",
+                "${workspaceFolder}/PokemonCompanionGame/Sources/PartyPcUI.cpp",
                 "-o",
                 "${workspaceFolder}/PokemonCompanionGame/Sources/Test.exe"
             ],
