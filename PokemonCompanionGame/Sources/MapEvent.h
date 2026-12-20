@@ -16,7 +16,7 @@ struct WildSpawnPoint {
 };
 
 bool onReachWildPokemonTile(vector<PokemonInstance>& playerParty, vector<PokemonInstance>& pcBox, const PokemonInstance& wildPokemon);
-void checkWildEncounters(int curRow, int curCol,
+void checkWildEncounters(MapData& gameMap, int curRow, int curCol,
                          const vector<WildSpawnPoint>& spawnPoints,
                          vector<PokemonInstance>& playerParty,
                          vector<PokemonInstance>& pcBox);

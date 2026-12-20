@@ -69,38 +69,71 @@ void configurePartyQuick(vector<PokemonInstance>& pcBox, vector<PokemonInstance>
         return;
     }
 
-    vector<PokemonInstance> newParty;
-    cout << "\n[PC -> 배틀 파티 편성 (최대 3마리, 완료: 0)]\n";
-    for (size_t i = 0; i < pcBox.size(); ++i) {
-        cout << i + 1 << ". " << pcBox[i].getName()
-             << " (Lv." << pcBox[i].level
-             << ", HP " << pcBox[i].currentHp << "/" << pcBox[i].getMaxHp() << ")"
-             << (pcBox[i].isFainted() ? " [기절]" : "") << "\n";
-    }
+    while (true) {
+        system("cls");
+        cout << "=== PC <-> 파티 자리 교체 / 편성 (파티 최대 3마리) ===\n\n";
 
-    while (newParty.size() < 3) {
-        int pick = 0;
-        cout << "추가할 PC 번호 (0: 완료, 현재 " << newParty.size() << "/3): ";
-        if (!(cin >> pick)) {
+        cout << "[현재 파티]\n";
+        for (int i = 0; i < 3; ++i) {
+            if (i < static_cast<int>(activeParty.size())) {
+                cout << "  " << (i + 1) << "번: " << activeParty[i].getName()
+                     << " (Lv." << activeParty[i].level
+                     << ", HP " << activeParty[i].currentHp << "/" << activeParty[i].getMaxHp() << ")\n";
+            } else {
+                cout << "  " << (i + 1) << "번: (빈 슬롯)\n";
+            }
+        }
+
+        cout << "\n[PC 보관함]\n";
+        for (size_t i = 0; i < pcBox.size(); ++i) {
+            cout << "  " << (i + 1) << "번: " << pcBox[i].getName()
+                 << " (Lv." << pcBox[i].level
+                 << ", HP " << pcBox[i].currentHp << "/" << pcBox[i].getMaxHp() << ")\n";
+        }
+
+        int pcPick = 0;
+        cout << "\n파티로 보낼 PC 번호 (0: 완료): ";
+        if (!(cin >> pcPick)) {
             flushCinLine();
             continue;
         }
-        if (pick == 0) break;
-        if (pick < 1 || pick > static_cast<int>(pcBox.size())) {
-            cout << "잘못된 번호입니다.\n";
+        if (pcPick == 0) {
+            flushCinLine();
+            break;
+        }
+        if (pcPick < 1 || pcPick > static_cast<int>(pcBox.size())) {
+            flushCinLine();
+            cout << "잘못된 PC 번호입니다.\n";
+            system("pause");
             continue;
         }
-        newParty.push_back(pcBox[pick - 1]);
-        cout << "[" << pcBox[pick - 1].getName() << "] 추가됨.\n";
-    }
 
-    if (!newParty.empty()) {
-        activeParty = newParty;
-        cout << "파티 편성 완료 (" << activeParty.size() << "마리).\n";
+        int partySlot = 0;
+        cout << "배치할 파티 슬롯 번호 (1~3): ";
+        if (!(cin >> partySlot) || partySlot < 1 || partySlot > 3) {
+            flushCinLine();
+            cout << "잘못된 파티 슬롯 번호입니다.\n";
+            system("pause");
+            continue;
+        }
+        flushCinLine();
+
+        size_t pcIdx = static_cast<size_t>(pcPick - 1);
+        size_t partyIdx = static_cast<size_t>(partySlot - 1);
+
+        if (partyIdx < activeParty.size()) {
+            std::swap(activeParty[partyIdx], pcBox[pcIdx]);
+            cout << "[" << activeParty[partyIdx].getName() << "]을 파티에 추가했습니다.\n";
+        } else if (partyIdx == activeParty.size()) {
+            string addedName = pcBox[pcIdx].getName();
+            activeParty.push_back(pcBox[pcIdx]);
+            pcBox.erase(pcBox.begin() + static_cast<long long>(pcIdx));
+            cout << "[" << addedName << "]을 파티에 추가했습니다.\n";
+        } else {
+            cout << "앞쪽 빈 슬롯부터 순서대로 선택해 주세요.\n";
+        }
+        system("pause");
     }
-    flushCinLine();
-    cout << "아무 키나 누르면 PC로 돌아갑니다...";
-    _getch();
 }
 
 void movePartyToPc(vector<PokemonInstance>& pcBox, vector<PokemonInstance>& activeParty) {

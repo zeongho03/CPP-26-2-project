@@ -80,7 +80,7 @@ bool onReachWildPokemonTile(vector<PokemonInstance>& playerParty, vector<Pokemon
 }
 
 // 좌표 검색만 수행한 뒤 위 함수로 넘김 (중복 제거)
-void checkWildEncounters(int curRow, int curCol,
+void checkWildEncounters(MapData& gameMap, int curRow, int curCol,
                          vector<WildSpawnPoint>& spawnPoints,
                          vector<PokemonInstance>& playerParty,
                          vector<PokemonInstance>& pcBox) {
@@ -90,6 +90,12 @@ void checkWildEncounters(int curRow, int curCol,
             bool captured = onReachWildPokemonTile(playerParty, pcBox, spawned);
             if (captured) {
                 spawnPoints[i].captured = true; // 해당 위치 이벤트 재발생 방지
+                for (auto& enc : gameMap.encounters) {
+                    if (enc.x == curCol && enc.y == curRow &&
+                        enc.pokemonName == spawnPoints[i].pokemonName) {
+                        enc.captured = true;
+                    }
+                }
             }
             break;
         }
