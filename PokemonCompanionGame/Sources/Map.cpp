@@ -124,9 +124,6 @@ bool handlePlayerInput(MapData& map, int& playerX, int& playerY, char input) {
             if (map.activeEncounterIndex >= 0 &&
                 map.activeEncounterIndex < map.encounters.size()) {
                 map.encounters[map.activeEncounterIndex].captured = true;
-                map.statusMessage = "[포획 완료] " +
-                                    map.encounters[map.activeEncounterIndex].pokemonName +
-                                    "을(를) 포획했습니다! 이제 이 위치는 일반 길입니다.";
             }
             map.hasEncounterPrompt = false;
             map.activeEncounterIndex = -1;
@@ -166,10 +163,6 @@ bool handlePlayerInput(MapData& map, int& playerX, int& playerY, char input) {
         playerY = nextY;
 
         int encIdx = findActiveEncounterIndex(map, playerX, playerY);
-        if (encIdx != -1) {
-            map.hasEncounterPrompt = true;
-            map.activeEncounterIndex = encIdx;
-        }
         return true;
     }
 

@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <vector>
+#include "Map.h"
 #include "Pokemon_classes.h"
 
 using namespace std;
@@ -17,7 +18,7 @@ struct WildSpawnPoint {
 
 bool onReachWildPokemonTile(vector<PokemonInstance>& playerParty, vector<PokemonInstance>& pcBox, const PokemonInstance& wildPokemon);
 void checkWildEncounters(MapData& gameMap, int curRow, int curCol,
-                         const vector<WildSpawnPoint>& spawnPoints,
+                         vector<WildSpawnPoint>& spawnPoints,
                          vector<PokemonInstance>& playerParty,
                          vector<PokemonInstance>& pcBox);
 

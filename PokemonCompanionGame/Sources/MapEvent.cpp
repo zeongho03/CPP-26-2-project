@@ -75,7 +75,7 @@ bool onReachWildPokemonTile(vector<PokemonInstance>& playerParty, vector<Pokemon
 
     bool captured = false;
     BattleSystem battle(&playerParty, &wildParty, true);
-    battle.startBattle(&pcBox);
+    battle.startBattle(&pcBox, &captured);
     return captured;
 }
 
@@ -90,12 +90,6 @@ void checkWildEncounters(MapData& gameMap, int curRow, int curCol,
             bool captured = onReachWildPokemonTile(playerParty, pcBox, spawned);
             if (captured) {
                 spawnPoints[i].captured = true; // 해당 위치 이벤트 재발생 방지
-                for (auto& enc : gameMap.encounters) {
-                    if (enc.x == curCol && enc.y == curRow &&
-                        enc.pokemonName == spawnPoints[i].pokemonName) {
-                        enc.captured = true;
-                    }
-                }
             }
             break;
         }

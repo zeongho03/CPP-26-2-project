@@ -1,11 +1,11 @@
 #include <iostream>
-#include <conio.h>              // _kbhit(), _getch()
+#include <conio.h> // _kbhit(), _getch()
 #include <vector>
 #include <cstdlib>
 #include <ctime>
 #include <windows.h>            // SetConsoleOutputCP, Sleep
 #include "Type_Effectiveness.h" // 타입상성표 헤더파일
-#include "Skill_manage.h"         // 스킬풀 헤더파일
+#include "Skill_manage.h"       // 스킬풀 헤더파일
 #include "Guide.h"              // 가이드표 헤더파일
 #include "Pokemon_classes.h"
 #include "Map.h"
@@ -26,22 +26,24 @@ int main()
     vector<PokemonInstance> playerParty;
 
     PokemonInstance starter("피카츄", 10);
-    
+
     playerParty.push_back(starter);
     // --------------------------------------------------------------
 
     MapData gameMap;
     initMap(gameMap);
 
-    // 사용자 시작 위치: 맵 정가운데
-    int playerX = MAP_WIDTH / 2;
-    int playerY = MAP_HEIGHT / 2;
-
     // --- [테스트용 야생 파이리(Lv.5) 조우 좌표] ---
     // 시작 위치에서 오른쪽으로 2칸 이동하면 바로 만날 수 있게 배치 (맵 벽이 아닌 좌표로 자유롭게 변경 가능)
     const int testWildX = (MAP_WIDTH / 2) + 2;
     const int testWildY = MAP_HEIGHT / 2;
     // ----------------------------------------------
+    // 야생 포켓몬 배치
+    vector<WildSpawnPoint> spawnPoints = {
+        {testWildY, testWildX, "파이리", 5, false}};
+    // 사용자 시작 위치: 맵 정가운데
+    int playerX = MAP_WIDTH / 2;
+    int playerY = MAP_HEIGHT / 2;
 
     bool isPlaying = true; // 게임 플레이 화면 상태
 
@@ -59,7 +61,7 @@ int main()
             if (key == 27)
             {
                 bool inMenu = true;
-                
+
                 // 메뉴에 진입할 때 한 번 화면을 정리하고 메뉴를 그림
                 system("cls");
 
@@ -86,19 +88,19 @@ int main()
                         inMenu = false;
                     }
                     else if (menuKey == 71 || menuKey == 103) // G 또는 g 입력
-                    { 
+                    {
                         system("cls"); // 메뉴판을 지우고 가이드 출력
                         Guide();
                         cout << "\n\n[메뉴로 돌아가려면 아무 키나 누르세요...]";
-                        _getch(); 
+                        _getch();
                         system("cls"); // 가이드 화면을 지우고 다시 메뉴로 돌아갈 준비
                     }
                     else if (menuKey == 84 || menuKey == 116) // T 또는 t 입력
-                    { 
+                    {
                         system("cls"); // 메뉴판을 지우고 상성표 출력
                         typeEffectiveness();
                         cout << "\n\n[메뉴로 돌아가려면 아무 키나 누르세요...]";
-                        _getch(); 
+                        _getch();
                         system("cls"); // 상성표 화면을 지우고 다시 메뉴로 돌아갈 준비
                     }
                     else if (menuKey == 88 || menuKey == 120) // X 또는 x 입력
@@ -106,11 +108,13 @@ int main()
                         isPlaying = false;
                         inMenu = false;
                     }
-                    else if (menuKey == 'p' || menuKey == 'P') {
-                    openPcUI(gameMap, playerX, playerY, pcBox, playerParty);
-                    inMenu = false;
+                    else if (menuKey == 'p' || menuKey == 'P')
+                    {
+                        openPcUI(gameMap, playerX, playerY, pcBox, playerParty);
+                        inMenu = false;
                     }
-                    else if (menuKey == 'm' || menuKey == 'M') {
+                    else if (menuKey == 'm' || menuKey == 'M')
+                    {
                         openPartyUI(gameMap, playerX, playerY, pcBox, playerParty);
                         inMenu = false;
                     }
@@ -130,16 +134,20 @@ int main()
             // 방향키 입력 처리 (맵 구현에 따라 수정 11/22)
             else
             {
-                char inputChar = '\0';//쓰레기값 방지
+                char inputChar = '\0'; // 쓰레기값 방지
 
                 // 방향키(224 또는 0)와 WASD를 동일한 문자로 통합
                 if (key == 224 || key == 0)
                 {
                     int subKey = _getch();
-                    if (subKey == 72)      inputChar = 'w'; // 위
-                    else if (subKey == 80) inputChar = 's'; // 아래
-                    else if (subKey == 75) inputChar = 'a'; // 왼쪽
-                    else if (subKey == 77) inputChar = 'd'; // 오른쪽
+                    if (subKey == 72)
+                        inputChar = 'w'; // 위
+                    else if (subKey == 80)
+                        inputChar = 's'; // 아래
+                    else if (subKey == 75)
+                        inputChar = 'a'; // 왼쪽
+                    else if (subKey == 77)
+                        inputChar = 'd'; // 오른쪽
                 }
                 else
                 {
@@ -162,16 +170,10 @@ int main()
                 {
                     renderGameScreen(gameMap, playerX, playerY);
 
-                    // --- [테스트용 야생 파이리(Lv.5) 조우 체크] ---
-                    if (playerX == testWildX && playerY == testWildY)
-                    {
-                        PokemonInstance wildCharmander("파이리", 5);
-                        onReachWildPokemonTile(playerParty, pcBox, wildCharmander);
+                    checkWildEncounters(gameMap, playerY, playerX, spawnPoints, playerParty, pcBox);
 
-                        // 배틀이 끝나고 돌아오면 맵 화면 다시 그리기
-                        renderGameScreen(gameMap, playerX, playerY);
-                    }
-                    // ---------------------------------------------
+                    // 배틀 후 statusMessage와 맵 상태 반영
+                    renderGameScreen(gameMap, playerX, playerY);
                 }
             }
         }
