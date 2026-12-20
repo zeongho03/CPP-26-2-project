@@ -603,8 +603,9 @@ void BattleSystem::renderBattleUI() const
     cout << string(SCREEN_W, '-') << "\n";
 }
 
-bool BattleSystem::startBattle(vector<PokemonInstance> *pcBoxPtr)
+bool BattleSystem::startBattle(vector<PokemonInstance> *pcBoxPtr, bool* capturedOut)
 {
+    bool capturedAny = false;
     // [요구사항 (9)] 파티 포켓몬 전부 HP가 0이면 배틀 시작 불가
     playerActiveIdx = findFirstHealthyIndex(*playerParty);
     enemyActiveIdx = findFirstHealthyIndex(*enemyParty);
@@ -746,6 +747,7 @@ bool BattleSystem::startBattle(vector<PokemonInstance> *pcBoxPtr)
             bool captured = tryCaptureWildPokemon(pcBoxPtr);
             if (captured)
             {
+                capturedAny = true;
                 battleEnded = true;
                 playerWon = true;
             }
@@ -786,11 +788,38 @@ bool BattleSystem::startBattle(vector<PokemonInstance> *pcBoxPtr)
     if (playerWon)
     {
         cout << "\n배틀 승리!\n";
+        //승리시 포획 여부
+        if (isWildBattle && !capturedAny && pcBoxPtr != nullptr)
+        {
+            PokemonInstance &defeatedWild = (*enemyParty)[enemyActiveIdx];
+            char ans = 'n';
+            cout << "[" << defeatedWild.getName() << "]을(를) 포획하시겠습니까? [y/n]: ";
+            cin >> ans;
+
+            if (ans == 'y' || ans == 'Y')
+            {
+                PokemonInstance caughtMon = defeatedWild;
+                caughtMon.currentHp = caughtMon.getMaxHp(); // PC 보관용 HP 복구(기절 상태 유지하려면 제거)
+                pcBoxPtr->push_back(caughtMon);
+                capturedAny = true;
+                cout << "[" << caughtMon.getName() << "]이(가) PC에 추가되었습니다!\n";
+            }
+            else
+            {
+                cout << "포획하지 않고 넘어갔습니다.\n";
+            }
+        }
     }
     else
     {
         cout << "\n파티의 모든 포켓몬이 쓰러졌습니다.\n";
     }
+
+    if (capturedOut != nullptr)
+    {
+        *capturedOut = capturedAny;
+    }
+
     system("pause");
     return playerWon;
 }

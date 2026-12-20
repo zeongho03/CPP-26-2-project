@@ -46,14 +46,14 @@ void configurePartyFromPC(const vector<PokemonInstance>& pcBox, vector<PokemonIn
 //ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
 
 // [요구사항 1, (9), (10)] 야생 포켓몬 이벤트 좌표 도달 시 처리
-void onReachWildPokemonTile(vector<PokemonInstance>& playerParty, vector<PokemonInstance>& pcBox, const PokemonInstance& wildPokemon) {
+bool onReachWildPokemonTile(vector<PokemonInstance>& playerParty, vector<PokemonInstance>& pcBox, const PokemonInstance& wildPokemon) {
     char choice = 'n';
     cout << "\n야생 포켓몬이 출현했다! 싸우시겠습니까? [y/n]: ";
     cin >> choice;
 
     // [요구사항 1] n 선택 시 배틀 이벤트 미발생 -> WASD 이동 루프로 복귀
     if (choice != 'y' && choice != 'Y') {
-        return;
+        return false;
     }
 
     // [요구사항 (9)] 파티 포켓몬 전부 HP가 0이면 배틀 시작 X
@@ -66,26 +66,31 @@ void onReachWildPokemonTile(vector<PokemonInstance>& playerParty, vector<Pokemon
     }
     if (allFainted) {
         cout << "배틀 가능한 포켓몬이 없습니다!\n";
-        return;
+        return false;
     }
 
     // [요구사항 1, (10)] y 선택 시 야생 1마리 파티를 구성해 동일 BattleSystem 실행
     vector<PokemonInstance> wildParty;
     wildParty.push_back(wildPokemon);
 
+    bool captured = false;
     BattleSystem battle(&playerParty, &wildParty, true);
     battle.startBattle(&pcBox);
+    return captured;
 }
 
 // 좌표 검색만 수행한 뒤 위 함수로 넘김 (중복 제거)
 void checkWildEncounters(int curRow, int curCol,
-                         const vector<WildSpawnPoint>& spawnPoints,
+                         vector<WildSpawnPoint>& spawnPoints,
                          vector<PokemonInstance>& playerParty,
                          vector<PokemonInstance>& pcBox) {
     for (size_t i = 0; i < spawnPoints.size(); ++i) {
-        if (spawnPoints[i].row == curRow && spawnPoints[i].col == curCol) {
+        if (!spawnPoints[i].captured && spawnPoints[i].row == curRow && spawnPoints[i].col == curCol) {
             PokemonInstance spawned(spawnPoints[i].pokemonName, spawnPoints[i].level);
-            onReachWildPokemonTile(playerParty, pcBox, spawned);
+            bool captured = onReachWildPokemonTile(playerParty, pcBox, spawned);
+            if (captured) {
+                spawnPoints[i].captured = true; // 해당 위치 이벤트 재발생 방지
+            }
             break;
         }
     }

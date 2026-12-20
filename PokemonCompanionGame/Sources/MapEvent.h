@@ -12,9 +12,10 @@ struct WildSpawnPoint {
     int col;
     string pokemonName;
     int level;
+    bool captured = false; // true면 맵에서 이벤트 소멸
 };
 
-void onReachWildPokemonTile(vector<PokemonInstance>& playerParty, vector<PokemonInstance>& pcBox, const PokemonInstance& wildPokemon);
+bool onReachWildPokemonTile(vector<PokemonInstance>& playerParty, vector<PokemonInstance>& pcBox, const PokemonInstance& wildPokemon);
 void checkWildEncounters(int curRow, int curCol,
                          const vector<WildSpawnPoint>& spawnPoints,
                          vector<PokemonInstance>& playerParty,

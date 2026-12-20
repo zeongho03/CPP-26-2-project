@@ -81,5 +81,5 @@ public:
     BattleSystem(vector<PokemonInstance>* playerTeam, vector<PokemonInstance>* enemyTeam, bool wildBattle = true);
 
     // [요구사항 (7), (9), (10)] 배틀 실행 (반환값: true = 승리/포획/도망 종료, false = 전멸 패배 또는 시작 불가)
-    bool startBattle(vector<PokemonInstance>* pcBoxPtr = nullptr);
+    bool startBattle(vector<PokemonInstance>* pcBoxPtr = nullptr, bool* capturedOut = nullptr);
 };
