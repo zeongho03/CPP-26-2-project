@@ -58,21 +58,7 @@ public:
     bool canEvolve() const;
     
     // 진화 적용 후 "이전이름은(는) 다음이름(이)가 되었다!\n" 반환
-    std::string evolve() {
-        if (!canEvolve()) return "";
-
-        std::string beforeName = baseData.name;
-        baseData.name = baseData.evolveToName;
-        baseData.evolved = true;
-        baseData.evolveToName.clear();
-        baseData.evolveLevel = 0;
-
-        // 진화체 마스터 데이터가 있다면 타입/기술풀도 여기서 갱신 가능
-        if (currentHp > baseData.baseHp) {
-            currentHp = baseData.baseHp;
-        }
-        return beforeName + "은(는) " + baseData.name + "(이)가 되었다!\n";
-    }
+    std::string evolve();
 
     // 생성자 선언
     PokemonInstance(std::string pokemonName, int startLevel);

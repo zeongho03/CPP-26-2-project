@@ -10,47 +10,47 @@ PokemonData getPokemonMasterData(const string &name)
 {
     // 전기 계열
     if (name == "피카츄")
-        return PokemonData{"피카츄", {"전기"}, 40, 55, 30, 90};
+        return PokemonData{"피카츄", {"전기"}, 40, 55, 30, 90, 20, "라이츄", false};
     if (name == "라이츄")
-        return PokemonData{"라이츄", {"전기"}, 60, 90, 55, 110};
+        return PokemonData{"라이츄", {"전기"}, 60, 90, 55, 110, 0, "", true};
 
     // 물 계열
     if (name == "꼬부기")
-        return PokemonData{"꼬부기", {"물"}, 44, 48, 65, 43};
+        return PokemonData{"꼬부기", {"물"}, 44, 48, 65, 43, 20, "어니부기", false};
     if (name == "어니부기")
-        return PokemonData{"어니부기", {"물"}, 59, 63, 80, 58};
+        return PokemonData{"어니부기", {"물"}, 59, 63, 80, 58, 35, "거북왕", false};
     if (name == "거북왕")
-        return PokemonData{"거북왕", {"물"}, 79, 83, 100, 78};
+        return PokemonData{"거북왕", {"물"}, 79, 83, 100, 78, 0, "", true};
 
     // 불꽃 계열
     if (name == "파이리")
-        return PokemonData{"파이리", {"불꽃"}, 39, 52, 43, 65};
+        return PokemonData{"파이리", {"불꽃"}, 39, 52, 43, 65, 20, "리자드", false};
     if (name == "리자드")
-        return PokemonData{"리자드", {"불꽃"}, 58, 64, 58, 80};
+        return PokemonData{"리자드", {"불꽃"}, 58, 64, 58, 80, 35, "리자몽", false};
     if (name == "리자몽")
-        return PokemonData{"리자몽", {"불꽃", "비행"}, 78, 84, 78, 100};
+        return PokemonData{"리자몽", {"불꽃", "비행"}, 78, 84, 78, 100, 0, "", true};
 
     // 노말 / 땅 계열
+    if (name == "깜지곰")
+        return PokemonData{"깜지곰", {"노말"}, 25, 45, 52, 45, 20, "링곰", false};
     if (name == "링곰")
-        return PokemonData{"링곰", {"노말"}, 90, 130, 75, 55};
-    if (name == "다투곰")
-        return PokemonData{"다투곰", {"땅", "노말"}, 130, 140, 105, 50};
+        return PokemonData{"링곰", {"노말"}, 90, 130, 75, 55, 0, "", true};
 
     // 에스퍼 / 페어리 계열
     if (name == "랄토스")
-        return PokemonData{"랄토스", {"에스퍼", "페어리"}, 28, 25, 25, 40};
+        return PokemonData{"랄토스", {"에스퍼", "페어리"}, 28, 25, 25, 40, 20, "킬리아", false};
     if (name == "킬리아")
-        return PokemonData{"킬리아", {"에스퍼", "페어리"}, 38, 35, 35, 50};
+        return PokemonData{"킬리아", {"에스퍼", "페어리"}, 38, 35, 35, 50, 35, "가디안", false};
     if (name == "가디안")
-        return PokemonData{"가디안", {"에스퍼", "페어리"}, 68, 65, 65, 80};
+        return PokemonData{"가디안", {"에스퍼", "페어리"}, 68, 65, 65, 80, 0, "", true};
 
     // 풀 계열
     if (name == "해너츠")
-        return PokemonData{"해너츠", {"풀"}, 30, 30, 30, 30};
+        return PokemonData{"해너츠", {"풀"}, 30, 30, 30, 30, 20, "해루미", false};
     if (name == "해루미")
-        return PokemonData{"해루미", {"풀"}, 75, 75, 55, 30};
+        return PokemonData{"해루미", {"풀"}, 75, 75, 55, 30, 0, "", true};
 
-    return PokemonData{name, {"노말"}, 25, 10, 10, 10};
+    return PokemonData{name, {"노말"}, 25, 10, 10, 10, 0, "", true};
 }
 
 // 1레벨 업당 HP +5, 공/방/스피드 +2 고정 상승
