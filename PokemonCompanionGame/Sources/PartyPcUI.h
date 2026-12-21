@@ -17,5 +17,20 @@ void openPartyUI(MapData& gameMap,
                  std::vector<PokemonInstance>& pcBox,
                  std::vector<PokemonInstance>& activeParty);
 //스킬 장착 수정 UI
-void openSkillEquipUI(std::vector<PokemonInstance>& activeParty,
-                      int initialPokemonIdx = -1);
+void openSkillEquipUI(std::vector<PokemonInstance>& activeParty,int initialPokemonIdx = -1);
+
+struct EvolutionUiState {
+    bool hasPrompt = false;
+    std::string resultMessage;
+};
+
+void refreshEvolutionPrompt(const std::vector<PokemonInstance>& party,
+                            const std::vector<PokemonInstance>& pcBox,
+                            EvolutionUiState& uiState);
+
+bool handleEvolutionKeyInUi(char key,
+                            std::vector<PokemonInstance>& party,
+                            std::vector<PokemonInstance>& pcBox,
+                            EvolutionUiState& uiState);
+
+void renderEvolutionFooter(const EvolutionUiState& uiState);

@@ -1,11 +1,13 @@
 #include <cstdlib>
+#include <algorithm>
 #include "pokemon_classes.h"
 #include "Skill_manage.h"
 
 using namespace std;
 
 // 추가 필요
-PokemonData getPokemonMasterData(const string& name) {
+PokemonData getPokemonMasterData(const string &name)
+{
     // 전기 계열
     if (name == "피카츄")
         return PokemonData{"피카츄", {"전기"}, 40, 55, 30, 90};
@@ -49,6 +51,78 @@ PokemonData getPokemonMasterData(const string& name) {
         return PokemonData{"해루미", {"풀"}, 75, 75, 55, 30};
 
     return PokemonData{name, {"노말"}, 25, 10, 10, 10};
+}
+
+// 1레벨 업당 HP +5, 공/방/스피드 +2 고정 상승
+void PokemonInstance::applyLevelUpGrowth(int levelsGained)
+{
+    if (levelsGained <= 0)
+        return;
+    level += levelsGained;
+
+    int hpGain = 5 * levelsGained;
+    int statGain = 2 * levelsGained;
+
+    baseData.baseHp += hpGain;
+    baseData.baseAtk += statGain;
+    baseData.baseDef += statGain;
+    baseData.baseSpd += statGain;
+
+    currentHp += hpGain;
+    if (currentHp > baseData.baseHp)
+    {
+        currentHp = baseData.baseHp;
+    }
+}
+
+bool PokemonInstance::canEvolve() const {
+        return !baseData.evolved &&
+               baseData.evolveLevel > 0 &&
+               !baseData.evolveToName.empty() &&
+               level >= baseData.evolveLevel;
+    }
+
+//진화 관리
+std::string PokemonInstance::evolve() {
+    if (!canEvolve()) return "";
+
+    std::string beforeName = baseData.name;
+    std::string nextName = baseData.evolveToName;
+
+    // 1. 진화체 마스터 데이터 조회(프로젝트의 실제 조회 함수로 연결)
+    PokemonData nextData = PokemonData(nextName); // 기존 DB/테이블 함수
+
+    // 2. 이름·타입·다음 진화 체인 갱신 (성장 누적 스탯 baseHp/Atk/Def/Spd는 유지)
+    baseData.name = nextName;
+    baseData.types = nextData.types;
+    baseData.evolveLevel = nextData.evolveLevel;
+    baseData.evolveToName = nextData.evolveToName;
+    baseData.evolved = (nextData.evolveToName.empty() || nextData.evolveLevel <= 0);
+
+    // 3. 습득 가능 스킬풀 연동 (기존 풀을 유지하면서 새 스킬만 중복 없이 합치기)
+    std::vector<std::string> nextPool = getLearnableSkills(nextName); // 없으면 nextData 기반 헬퍼로 대체
+    for (const auto& skillName : nextPool) {
+        if (std::find(learnableSkills.begin(), learnableSkills.end(), skillName) == learnableSkills.end()) {
+            learnableSkills.push_back(skillName);
+        }
+    }
+
+    // 4. 현재 장착 중인 skillSet[4]의 PP가 새 마스터 기준을 넘지 않도록 정리
+    for (int i = 0; i < 4; ++i) {
+        if (!skillSet[i].name.empty()) {
+            Skill master = getSkillData(skillSet[i].name);
+            if (skillSet[i].pp > master.pp) {
+                skillSet[i].pp = master.pp;
+            }
+        }
+    }
+
+    // 5. HP 상한 동기화
+    if (currentHp > baseData.baseHp) {
+        currentHp = baseData.baseHp;
+    }
+
+    return beforeName + "은(는) " + baseData.name + "(이)가 되었다!\n";
 }
 
 PokemonInstance::PokemonInstance(string pokemonName, int startLevel)

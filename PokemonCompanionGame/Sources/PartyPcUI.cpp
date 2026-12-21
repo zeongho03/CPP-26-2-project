@@ -389,3 +389,61 @@ void openSkillEquipUI(vector<PokemonInstance>& activeParty, int initialPokemonId
         lastMessage = "(" + chosenName + ")을(를) " + to_string(slotIdx + 1) + "번 슬롯에 장착했습니다!";
     }
 }
+
+namespace {
+    bool hasAnyEvolvable(const std::vector<PokemonInstance>& list) {
+        for (const auto& mon : list) {
+            if (mon.canEvolve()) return true;
+        }
+        return false;
+    }
+
+    void evolveListInPlace(std::vector<PokemonInstance>& list, std::string& outLog) {
+        for (auto& mon : list) {
+            if (mon.canEvolve()) {
+                outLog += mon.evolve();
+            }
+        }
+    }
+}
+void refreshEvolutionPrompt(const std::vector<PokemonInstance>& party,
+                            const std::vector<PokemonInstance>& pcBox,
+                            EvolutionUiState& uiState) {
+    if (!uiState.resultMessage.empty()) return;
+    uiState.hasPrompt = hasAnyEvolvable(party) || hasAnyEvolvable(pcBox);
+}
+
+bool handleEvolutionKeyInUi(char key,
+                            std::vector<PokemonInstance>& party,
+                            std::vector<PokemonInstance>& pcBox,
+                            EvolutionUiState& uiState) {
+    if (!uiState.hasPrompt) return false;
+
+    char c = static_cast<char>(std::tolower(static_cast<unsigned char>(key)));
+    if (c == 'y') {
+        std::string log;
+        evolveListInPlace(party, log);
+        evolveListInPlace(pcBox, log);
+
+        uiState.hasPrompt = false;
+        uiState.resultMessage = log;
+        return true;
+    }
+
+    if (c == 'n') {
+        uiState.hasPrompt = false;
+        uiState.resultMessage.clear();
+        return true;
+    }
+
+    // 다른 키는 기존 파티/PC UI 조작이 그대로 처리하도록 넘김
+    return false;
+}
+
+void renderEvolutionFooter(const EvolutionUiState& uiState) {
+    if (uiState.hasPrompt) {
+        std::cout << "\n진화 가능한 포켓몬이 있습니다! 진화하시겠습니까? [y/n]\n";
+    } else if (!uiState.resultMessage.empty()) {
+        std::cout << "\n" << uiState.resultMessage;
+    }
+}
