@@ -68,6 +68,32 @@ vector<string> getLearnableSkills(const string& pokemonName) {
     else if (pokemonName == "해루미"){
         return {"잎날가르기", "몸통박치기", "성장", "화염방사", "리프스톰", "쾌청", "기가드레인"};
     }
+    //추가
+    else if (pokemonName == "잉어킹"){
+        return {"튀어오르기", "몸통박치기"};
+    }
+    else if (pokemonName == "갸라도스"){
+        return {"물기", "폭포오르기", "깨물어부수기", "지진", "얼음엄니", "냉동빔", "용의춤"};
+    }
+    else if (pokemonName == "딥상어동"){
+        return {"모래지옥", "몸통박치기", "용의숨결", "땅고르기", "물기", "베어가르기"};
+    }
+    else if (pokemonName == "한바이트"){
+        return {"모래지옥", "몸통박치기", "용의숨결", "땅고르기", "물기", "베어가르기", "머드샷", "회오리"};
+    }
+    else if (pokemonName == "한카리아스"){
+        return {"모래지옥", "몸통박치기", "용의숨결", "땅고르기", "물기", "깨물어부수기", "베어가르기", "머드샷", "회오리", "지진", "역린", "칼춤"};
+    }
+    else if (pokemonName == "꾸꾸리"){
+        return {"몸통박치기", "얼음뭉치"};
+    }
+    else if (pokemonName == "메꾸리"){
+        return {"몸통박치기", "얼음뭉치", "눈싸라기", "땅고르기", "스톤에지"};
+    }
+    else if (pokemonName == "맘모꾸리"){
+        return {"몸통박치기", "얼음뭉치", "눈싸라기", "땅고르기", "스톤에지", "얼음엄니", "눈사태", "지진", "10만마력", "대지의힘"};
+    }
+
     else {return {};}
 }
 
@@ -76,7 +102,6 @@ vector<string> getLearnableSkills(const string& pokemonName) {
 Skill getSkillData(const string& name) {
     // --- 전기 타입 ---
     if (name == "전기쇼크") return Skill{"전기쇼크", "전기", "special", 40, 30, 0, 0};
-    if (name == "플래시")   return Skill{"플래시", "노말", "buff", 0, 20, 2, -1};
     if (name == "스파크")   return Skill{"스파크", "전기", "physical", 65, 20, 0, 0};
     if (name == "방전")     return Skill{"방전", "전기", "special", 80, 15, 0, 0};
     if (name == "10만볼트") return Skill{"10만볼트", "전기", "special", 90, 15, 0, 0};
@@ -85,16 +110,20 @@ Skill getSkillData(const string& name) {
     if (name == "번개펀치") return Skill{"번개펀치", "전기", "physical", 75, 15, 0, 0};
     if (name == "번개번치") return Skill{"번개번치", "전기", "physical", 90, 15, 0, 0};
 
-    // --- 물 타입 ---
+    // --- 물/얼음 타입 ---
     if (name == "물대포")   return Skill{"물대포", "물", "special", 40, 25, 0, 0};
     if (name == "물의파동") return Skill{"물의파동", "물", "special", 60, 20, 0, 0};
     if (name == "아쿠아테일") return Skill{"아쿠아테일", "물", "physical", 90, 10, 0, 0};
     if (name == "하이드로펌프") return Skill{"하이드로펌프", "물", "special", 110, 5, 0, 0};
-    if (name == "한랭주의보") return Skill{"한랭주의보", "얼음", "special", 70, 15, 0, 0};
-    if (name == "회전부리") return Skill{"회전부리", "비행", "physical", 80, 20, 0, 0};
     if (name == "하이드로캐논") return Skill{"하이드로캐논", "물", "special", 150, 5, 0, 0};
-    if (name == "러스터캐논") return Skill{"러스터캐논", "강철", "special", 80, 10, 0, 0};
     if (name == "웨이브태클") return Skill{"웨이브태클", "물", "physical", 120, 15, 0, 0};
+    if (name == "폭포오르기") return Skill{"폭포오르기", "물", "physical", 80, 15, 0, 0};
+    if (name == "얼음엄니") return Skill{"얼음엄니", "얼음", "physical", 65, 15, 0, 0};
+    if (name == "냉동빔") return Skill{"냉동빔", "얼음", "physical", 90, 10, 0, 0};
+    if (name == "한랭주의보") return Skill{"한랭주의보", "얼음", "special", 70, 15, 0, 0};
+    if (name == "얼음뭉치") return Skill{"얼음뭉치", "얼음", "physical", 40, 30, 0, 0};
+    if (name == "눈싸라기") return Skill{"눈싸라기", "얼음", "physical", 40, 25, 0, 0};
+    if (name == "눈사태") return Skill{"눈사태", "얼음", "physical", 60, 10, 0, 0};
 
     // --- 불꽃 타입 ---
     if (name == "불꽃세례") return Skill{"불꽃세례", "불꽃", "special", 40, 25, 0, 0};
@@ -104,12 +133,11 @@ Skill getSkillData(const string& name) {
     if (name == "불대문자") return Skill{"불대문자", "불꽃", "special", 110, 5, 0, 0};
     if (name == "플레어드라이브") return Skill{"플레어드라이브", "불꽃", "physical", 120, 15, 0, 0};
     if (name == "열풍")     return Skill{"열풍", "불꽃", "special", 95, 10, 0, 0};
+    if (name == "쾌청")     return Skill{"쾌청", "불꽃", "buff", 0, 5, 0, 0};
 
     // --- 풀 타입 ---
     if (name == "잎날가르기") return Skill{"잎날가르기", "풀", "physical", 55, 25, 0, 0};
-    if (name == "성장")     return Skill{"성장", "노말", "buff", 0, 20, 3, 1};
     if (name == "리프스톰") return Skill{"리프스톰", "풀", "special", 130, 5, 0, 0};
-    if (name == "쾌청")     return Skill{"쾌청", "불꽃", "buff", 0, 5, 0, 0};
     if (name == "기가드레인") return Skill{"기가드레인", "풀", "special", 75, 10, 0, 0};
 
     // --- 에스퍼 / 페어리 타입 ---
@@ -134,6 +162,10 @@ Skill getSkillData(const string& name) {
     if (name == "이판사판태클") return Skill{"이판사판태클", "노말", "physical", 120, 15, 0, 0};
     if (name == "몸통박치기") return Skill{"몸통박치기", "노말", "physical", 40, 35, 0, 0};
     if (name == "리프레시") return Skill{"리프레시", "노말", "heal", 0, 20, 0, 20};
+    if (name == "튀어오르기") return Skill{"튀어오르기", "노말", "physical", 0, 40, 0, 0};
+    if (name == "플래시")   return Skill{"플래시", "노말", "buff", 0, 20, 2, -1};
+    if (name == "성장")     return Skill{"성장", "노말", "buff", 0, 20, 3, 1};
+    if (name == "칼춤") return Skill{"칼춤", "노말", "buff", 0, 20, 1, 2};
 
     // --- 격투 타입 ---
     if (name == "힘껏치기") return Skill{"힘껏치기", "격투", "physical", 40, 35, 0, 0};
@@ -145,6 +177,8 @@ Skill getSkillData(const string& name) {
     if (name == "속여때리기") return Skill{"속여때리기", "악", "physical", 60, 20, 0, 0};
     if (name == "깨물어부수기") return Skill{"깨물어부수기", "악", "physical", 80, 15, 0, 0};
     if (name == "보복") return Skill{"보복", "악", "physical", 50, 10, 0, 0};
+    if (name == "물기") return Skill{"물기", "악", "physical", 60, 25, 0, 0};
+    if (name == "베어가르기") return Skill{"베어가르기", "악", "physical", 70, 20, 0, 0};
 
     // --- 고스트 타입 ---
     if (name == "섀도클로") return Skill{"섀도클로", "고스트", "physical", 70, 15, 0, 0};
@@ -152,10 +186,27 @@ Skill getSkillData(const string& name) {
     // --- 비행 타입 ---
     if (name == "에어슬래시") return Skill{"에어슬래시", "비행", "special", 75, 15, 0, 0};
     if (name == "날개쉬기") return Skill{"날개쉬기", "비행", "heal", 0, 10, 0, 50};
+    if (name == "회전부리") return Skill{"회전부리", "비행", "physical", 80, 20, 0, 0};
 
-    // --- 땅 타입 ---
+    // --- 땅/바위 타입 ---
     if (name == "지진")     return Skill{"지진", "땅", "physical", 100, 10, 0, 0};
     if (name == "10만마력") return Skill{"10만마력", "땅", "physical", 95, 10, 0, 0};
+    if (name == "모래지옥") return Skill{"모래지옥", "땅", "physical", 35, 15, 0, 0};
+    if (name == "땅고르기") return Skill{"땅고르기", "땅", "physical", 60, 20, 0, 0};
+    if (name == "머드샷") return Skill{"머드샷", "땅", "physical", 55, 15, 0, 0};
+    if (name == "스톤에지") return Skill{"스톤에지", "바위", "physical", 100, 5, 0, 0};
+    if (name == "대지의힘") return Skill{"대지의힘", "땅", "physical", 90, 10, 0, 0};
+
+
+    // --- 강철 타입 ---
+    if (name == "러스터캐논") return Skill{"러스터캐논", "강철", "special", 80, 10, 0, 0};
+
+    // --- 드래곤 타입 ---
+    if (name == "용의춤") return Skill{"용의춤", "드래곤", "buff", 0, 20, 1, 1};
+    if (name == "용의숨결") return Skill{"용의숨결", "드래곤", "physical", 60, 20, 0, 0};
+    if (name == "회오리") return Skill{"회오리", "드래곤", "physical", 40, 20, 0, 0};
+    if (name == "역린") return Skill{"역린", "드래곤", "physical", 120, 10, 0, 0};
+
 
     return Skill{"알수없음", "노말", "none", 0, 0, 0, 0};
 }

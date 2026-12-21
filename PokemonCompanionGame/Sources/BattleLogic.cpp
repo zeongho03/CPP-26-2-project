@@ -603,8 +603,10 @@ void BattleSystem::renderBattleUI() const
     cout << string(SCREEN_W, '-') << "\n";
 }
 
-bool BattleSystem::startBattle(vector<PokemonInstance> *pcBoxPtr, bool* capturedOut)
+bool BattleSystem::startBattle(vector<PokemonInstance> *pcBoxPtr, bool* capturedOut, bool* wonOut)
 {
+    if (capturedOut) *capturedOut = false;
+    if (wonOut) *wonOut = false;
     bool capturedAny = false;
     // [요구사항 (9)] 파티 포켓몬 전부 HP가 0이면 배틀 시작 불가
     playerActiveIdx = findFirstHealthyIndex(*playerParty);
@@ -808,6 +810,10 @@ bool BattleSystem::startBattle(vector<PokemonInstance> *pcBoxPtr, bool* captured
             {
                 cout << "포획하지 않고 넘어갔습니다.\n";
             }
+        }
+        if (wonOut)
+        {
+            *wonOut = playerWon;
         }
     }
     else

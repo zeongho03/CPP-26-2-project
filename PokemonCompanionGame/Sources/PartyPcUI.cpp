@@ -60,6 +60,24 @@ void flushCinLine() {
     cin.ignore(10000, '\n');
 }
 
+bool hasAnyEvolvable(const vector<PokemonInstance>& list) {
+    for (const auto& mon : list) {
+        if (mon.canEvolve()) return true;
+    }
+    return false;
+}
+
+void evolveListWithLog(vector<PokemonInstance>& list, string& outLog) {
+    for (auto& mon : list) {
+        if (mon.canEvolve()) {
+            string beforeName = mon.getName();
+            mon.evolve();
+            string afterName = mon.getName();
+            outLog += beforeName + "이 " + afterName + "로 진화했습니다!\n";
+        }
+    }
+}
+
 // PC -> 파티 편성(최대 3마리, 기존 configurePartyFromPC 규칙 정합)
 void configurePartyQuick(vector<PokemonInstance>& pcBox, vector<PokemonInstance>& activeParty) {
     if (pcBox.empty()) {
@@ -231,7 +249,15 @@ void openPcUI(MapData& gameMap,
     const int COL_W = 34;
     const int TOTAL_W = COL_W * 3 + 1;
 
+    EvolutionUiState evoState;
+    bool evoDismissed = false;
+
     while (true) {
+        refreshEvolutionPrompt(activeParty, pcBox, evoState);
+        if (evoDismissed) {
+            evoState.hasPrompt = false;
+        }
+
         system("cls");
         cout << "PC\n" << string(TOTAL_W, '-') << "\n";
         drawPcCard(pcBox, 0, COL_W);
@@ -242,18 +268,31 @@ void openPcUI(MapData& gameMap,
             cout << "  ... 외 " << (pcBox.size() - 6) << "마리 보관 중\n";
         }
         cout << "\n[F] 파티 편성(최대 3)  |  [D] 파티->PC 보관  |  [M] 파티 UI  |  [ESC] 뒤로가기\n";
+        renderEvolutionFooter(evoState);
 
         int key = _getch();
         if (key == 27) {
             break;
         }
-        char ch = static_cast<char>(tolower(key));
+
+        char ch = static_cast<char>(tolower(static_cast<unsigned char>(key)));
+        if (evoState.hasPrompt && (ch == 'y' || ch == 'n')) {
+            if (ch == 'n') {
+                evoDismissed = true;
+            }
+            handleEvolutionKeyInUi(ch, activeParty, pcBox, evoState);
+            continue;
+        }
+
         if (ch == 'f') {
             configurePartyQuick(pcBox, activeParty);
+            evoDismissed = false;
         } else if (ch == 'd') {
             movePartyToPc(pcBox, activeParty);
+            evoDismissed = false;
         } else if (ch == 'm') {
             openPartyUI(gameMap, playerX, playerY, pcBox, activeParty);
+            evoDismissed = false;
         }
     }
     renderGameScreen(gameMap, playerX, playerY);
@@ -267,20 +306,39 @@ void openPartyUI(MapData& gameMap,
     const int COL_W = 38;
     const int TOTAL_W = COL_W * 3 + 1;
 
+    EvolutionUiState evoState;
+    bool evoDismissed = false;
+
     while (true) {
+        refreshEvolutionPrompt(activeParty, pcBox, evoState);
+        if (evoDismissed) {
+            evoState.hasPrompt = false;
+        }
+
         system("cls");
         cout << "파티\n" << string(TOTAL_W, '-') << "\n";
         drawPartyRow(activeParty, COL_W);
         cout << string(TOTAL_W, '-') << "\n";
         cout << "입력 - esc : 뒤로가기 / o - 스킬 수정 / p - PC UI\n";
+        renderEvolutionFooter(evoState);
 
         int key = _getch();
         if (key == 27) {
             break;
         }
-        char ch = static_cast<char>(tolower(key));
+
+        char ch = static_cast<char>(tolower(static_cast<unsigned char>(key)));
+        if (evoState.hasPrompt && (ch == 'y' || ch == 'n')) {
+            if (ch == 'n') {
+                evoDismissed = true;
+            }
+            handleEvolutionKeyInUi(ch, activeParty, pcBox, evoState);
+            continue;
+        }
+
         if (ch == 'o') {
             openSkillEquipUI(activeParty, -1);
+            evoDismissed = false;
         } else if (ch == 'p') {
             openPcUI(gameMap, playerX, playerY, pcBox, activeParty);
             break;
@@ -390,40 +448,24 @@ void openSkillEquipUI(vector<PokemonInstance>& activeParty, int initialPokemonId
     }
 }
 
-namespace {
-    bool hasAnyEvolvable(const std::vector<PokemonInstance>& list) {
-        for (const auto& mon : list) {
-            if (mon.canEvolve()) return true;
-        }
-        return false;
-    }
-
-    void evolveListInPlace(std::vector<PokemonInstance>& list, std::string& outLog) {
-        for (auto& mon : list) {
-            if (mon.canEvolve()) {
-                outLog += mon.evolve();
-            }
-        }
-    }
-}
-void refreshEvolutionPrompt(const std::vector<PokemonInstance>& party,
-                            const std::vector<PokemonInstance>& pcBox,
+void refreshEvolutionPrompt(const vector<PokemonInstance>& party,
+                            const vector<PokemonInstance>& pcBox,
                             EvolutionUiState& uiState) {
     if (!uiState.resultMessage.empty()) return;
     uiState.hasPrompt = hasAnyEvolvable(party) || hasAnyEvolvable(pcBox);
 }
 
 bool handleEvolutionKeyInUi(char key,
-                            std::vector<PokemonInstance>& party,
-                            std::vector<PokemonInstance>& pcBox,
+                            vector<PokemonInstance>& party,
+                            vector<PokemonInstance>& pcBox,
                             EvolutionUiState& uiState) {
     if (!uiState.hasPrompt) return false;
 
-    char c = static_cast<char>(std::tolower(static_cast<unsigned char>(key)));
+    char c = static_cast<char>(tolower(static_cast<unsigned char>(key)));
     if (c == 'y') {
-        std::string log;
-        evolveListInPlace(party, log);
-        evolveListInPlace(pcBox, log);
+        string log;
+        evolveListWithLog(party, log);
+        evolveListWithLog(pcBox, log);
 
         uiState.hasPrompt = false;
         uiState.resultMessage = log;
@@ -436,14 +478,13 @@ bool handleEvolutionKeyInUi(char key,
         return true;
     }
 
-    // 다른 키는 기존 파티/PC UI 조작이 그대로 처리하도록 넘김
     return false;
 }
 
 void renderEvolutionFooter(const EvolutionUiState& uiState) {
     if (uiState.hasPrompt) {
-        std::cout << "\n진화 가능한 포켓몬이 있습니다! 진화하시겠습니까? [y/n]\n";
+        cout << "\n진화가능한 포켓몬이 있습니다. 진화하시겠습니까?[y/n]\n";
     } else if (!uiState.resultMessage.empty()) {
-        std::cout << "\n" << uiState.resultMessage;
+        cout << "\n" << uiState.resultMessage;
     }
 }

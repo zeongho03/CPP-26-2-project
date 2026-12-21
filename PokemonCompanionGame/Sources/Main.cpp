@@ -40,7 +40,19 @@ int main()
     // ----------------------------------------------
     // 야생 포켓몬 배치
     vector<WildSpawnPoint> spawnPoints = {
-        {testWildY, testWildX, "파이리", 5, false}};
+        {testWildY, testWildX, "파이리", 5, false},
+        {16, 3, "잉어킹", 5, false},
+        {18, 10, "잉어킹", 8, false},
+        {15, 16, "꼬부기", 11, false},
+        {3, 3, "깜지곰", 7, false},
+        {2, 17, "깜지곰", 12, false},
+        {4, 29, "랄토스", 17, false},
+        {3, 35, "해너츠", 3, false},
+        {7, 41, "해너츠", 7, false},
+        {1, 47, "딥상어동", 12, false},
+        {13, 39, "꾸꾸리", 6, false},
+        {17, 29, "꾸꾸리", 8, false}
+        };
     // 사용자 시작 위치: 맵 정가운데
     int playerX = MAP_WIDTH / 2;
     int playerY = MAP_HEIGHT / 2;
@@ -169,9 +181,9 @@ int main()
                 if (inputChar != '\0' && handlePlayerInput(gameMap, playerX, playerY, inputChar))
                 {
                     renderGameScreen(gameMap, playerX, playerY);
-
+                    std::cout << "[DEBUG] before checkWildEncounters (" << playerX << ", " << playerY << ")\n";
                     checkWildEncounters(gameMap, playerY, playerX, spawnPoints, playerParty, pcBox);
-
+                    std::cout << "[DEBUG] after checkWildEncounters\n";
                     // 배틀 후 statusMessage와 맵 상태 반영
                     renderGameScreen(gameMap, playerX, playerY);
                 }

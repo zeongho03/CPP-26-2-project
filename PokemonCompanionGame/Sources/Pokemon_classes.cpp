@@ -21,6 +21,10 @@ PokemonData getPokemonMasterData(const string &name)
         return PokemonData{"어니부기", {"물"}, 59, 63, 80, 58, 35, "거북왕", false};
     if (name == "거북왕")
         return PokemonData{"거북왕", {"물"}, 79, 83, 100, 78, 0, "", true};
+    if (name == "잉어킹")
+        return PokemonData{"잉어킹", {"물"}, 20, 10, 55, 80, 20, "갸라도스", false};
+    if (name == "갸라도스")
+        return PokemonData{"갸라도스", {"물"}, 95, 125, 79, 81, 0, "", true};
 
     // 불꽃 계열
     if (name == "파이리")
@@ -50,6 +54,22 @@ PokemonData getPokemonMasterData(const string &name)
     if (name == "해루미")
         return PokemonData{"해루미", {"풀"}, 75, 75, 55, 30, 0, "", true};
 
+    //드래곤 계열
+    if (name == "딥상어동")
+        return PokemonData{"딥상어동", {"드래곤", "땅"}, 58, 70, 45, 42, 20, "한바이트", false};
+    if (name == "한바이트")
+        return PokemonData{"한바이트", {"드래곤", "땅"}, 68, 90, 65, 82, 35, "한카리아스", false};
+    if (name == "한카리아스")
+        return PokemonData{"한카리아스", {"드래곤", "땅"}, 108, 130, 95, 102, 0, "", true};
+
+    //얼음 계열
+    if (name == "꾸꾸리")
+        return PokemonData{"꾸꾸리", {"얼음", "땅"}, 45, 50, 40, 50, 20, "메꾸리", false};
+    if (name == "메꾸리")
+        return PokemonData{"메꾸리", {"얼음", "땅"}, 70, 100, 80, 50, 35, "맘모꾸리", false};
+    if (name == "맘모꾸리")
+        return PokemonData{"맘모꾸리", {"얼음", "땅"}, 110, 130, 80, 80, 0, "", true};
+
     return PokemonData{name, {"노말"}, 25, 10, 10, 10, 0, "", true};
 }
 
@@ -69,9 +89,9 @@ void PokemonInstance::applyLevelUpGrowth(int levelsGained)
     baseData.baseSpd += statGain;
 
     currentHp += hpGain;
-    if (currentHp > baseData.baseHp)
+    if (currentHp > getMaxHp())
     {
-        currentHp = baseData.baseHp;
+        currentHp = getMaxHp();
     }
 }
 
@@ -90,7 +110,7 @@ std::string PokemonInstance::evolve() {
     std::string nextName = baseData.evolveToName;
 
     // 1. 진화체 마스터 데이터 조회(프로젝트의 실제 조회 함수로 연결)
-    PokemonData nextData = PokemonData(nextName); // 기존 DB/테이블 함수
+    PokemonData nextData = getPokemonMasterData(nextName); // 기존 DB/테이블 함수
 
     // 2. 이름·타입·다음 진화 체인 갱신 (성장 누적 스탯 baseHp/Atk/Def/Spd는 유지)
     baseData.name = nextName;

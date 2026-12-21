@@ -16,6 +16,9 @@ struct WildSpawnPoint {
     bool captured = false; // true면 맵에서 이벤트 소멸
 };
 
+//배틀 승리시 pc, 파티의 포켓몬들 레벨업
+void applyWildVictoryLevelUp(std::vector<PokemonInstance>& playerParty,std::vector<PokemonInstance>& pcBox, int partyLevelGain = 5, int pcLevelGain = 3);
+
 bool onReachWildPokemonTile(vector<PokemonInstance>& playerParty, vector<PokemonInstance>& pcBox, const PokemonInstance& wildPokemon);
 void checkWildEncounters(MapData& gameMap, int curRow, int curCol,
                          vector<WildSpawnPoint>& spawnPoints,
