@@ -32,6 +32,14 @@ struct MapData {
     bool hasEncounterPrompt = false;
     int activeEncounterIndex = -1;
     std::string statusMessage; // 포획 완료 등 단발성 안내 메시지
+    
+    bool HealStation = false;
+    int healX = -1;
+    int healY = -1;
+
+    bool BossNPC = false;
+    int bossX = -1;
+    int bossY = -1;
 };
 
 void initMap(MapData& map);

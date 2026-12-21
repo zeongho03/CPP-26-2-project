@@ -68,6 +68,9 @@ public:
 
     // 스킬 장착 관리 메뉴 함수 선언
     void changeSkillMenu();
+
+    //보스전 전용 임시레벨 적용 함수 선언
+    void setTemporaryLevel(int targetLevel);
 };
 
 // [요구사항 (1)+(8)] PC에서 최대 3마리를 골라 배틀용 파티(activeParty)로 편성/수정

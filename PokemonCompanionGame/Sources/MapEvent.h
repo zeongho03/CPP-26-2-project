@@ -25,4 +25,15 @@ void checkWildEncounters(MapData& gameMap, int curRow, int curCol,
                          vector<PokemonInstance>& playerParty,
                          vector<PokemonInstance>& pcBox);
 
-void startNpcThreeVsThreeBattle(vector<PokemonInstance>& playerParty, vector<PokemonInstance>& npcParty);
+bool runBossBattle3v3(std::vector<PokemonInstance>& playerParty, std::vector<PokemonInstance>& pcBox);
+
+void healPlayerPartyFull(std::vector<PokemonInstance>& playerParty);
+
+void checkHealStationEncounter(int curRow, int curCol,
+                               int healRow, int healCol,
+                               std::vector<PokemonInstance>& playerParty);
+
+bool checkBossEncounter(int curRow, int curCol,
+                        int bossRow, int bossCol,
+                        std::vector<PokemonInstance>& playerParty,
+                        std::vector<PokemonInstance>& pcBox);

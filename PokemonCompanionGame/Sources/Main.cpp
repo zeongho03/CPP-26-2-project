@@ -38,6 +38,21 @@ int main()
     const int testWildX = (MAP_WIDTH / 2) + 2;
     const int testWildY = MAP_HEIGHT / 2;
     // ----------------------------------------------
+    // 시작위치 한칸 옆 회복장치
+    const int healStationX = (MAP_WIDTH / 2) - 1;
+    const int healStationY = MAP_HEIGHT / 2;
+    gameMap.HealStation = true;
+    gameMap.healX = healStationX;
+    gameMap.healY = healStationY;
+    //-----------------------------------------------
+    // 보스npc 위치
+    const int bossX = 47; // 맵 내 이동 가능 좌표로 조정
+    const int bossY = 17;
+
+    gameMap.BossNPC = true;
+    gameMap.bossX = bossX;
+    gameMap.bossY = bossY;
+
     // 야생 포켓몬 배치
     vector<WildSpawnPoint> spawnPoints = {
         {testWildY, testWildX, "파이리", 5, false},
@@ -53,8 +68,7 @@ int main()
         {7, 41, "해너츠", 7, false},
         {1, 47, "딥상어동", 12, false},
         {13, 39, "꾸꾸리", 6, false},
-        {17, 29, "꾸꾸리", 8, false}
-    };
+        {17, 29, "꾸꾸리", 8, false}};
     // 사용자 시작 위치: 맵 정가운데
     int playerX = MAP_WIDTH / 2;
     int playerY = MAP_HEIGHT / 2;
@@ -183,9 +197,13 @@ int main()
                 if (inputChar != '\0' && handlePlayerInput(gameMap, playerX, playerY, inputChar))
                 {
                     renderGameScreen(gameMap, playerX, playerY);
-                    std::cout << "[DEBUG] before checkWildEncounters (" << playerX << ", " << playerY << ")\n";
                     checkWildEncounters(gameMap, playerY, playerX, spawnPoints, playerParty, pcBox);
-                    std::cout << "[DEBUG] after checkWildEncounters\n";
+                    checkHealStationEncounter(playerY, playerX, healStationY, healStationX, playerParty);
+                    if (checkBossEncounter(playerY, playerX, bossY, bossX, playerParty, pcBox))
+                    {
+                        isPlaying = false;
+                        break;
+                    }
                     // 배틀 후 statusMessage와 맵 상태 반영
                     renderGameScreen(gameMap, playerX, playerY);
                 }

@@ -185,6 +185,16 @@ void printMap(const MapData& map, int playerX, int playerY) {
                 continue;
             }
 
+            if (map.HealStation && x == map.healX && y == map.healY) {
+                std::cout << "🏥";
+                continue;
+            }
+
+            if (map.BossNPC && x == map.bossX && y == map.bossY) {
+                std::cout << "🧔";
+                continue;
+            }
+
             switch (map.tiles[y][x]) {
                 case TileType::Normal: std::cout << "  "; break;
                 case TileType::Wall:   std::cout << "# "; break;

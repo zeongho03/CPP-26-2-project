@@ -5,6 +5,7 @@
 #include "Pokemon_classes.h"
 #include "BattleLogic.h"
 #include "MapEvent.h"
+#include "Skill_manage.h"
 
 using namespace std;
 
@@ -143,9 +144,158 @@ void checkWildEncounters(MapData &gameMap, int curRow, int curCol,
     }
 }
 
-// [요구사항 (10)++ 추가] NPC 3:3 배틀 호출 예시 (동일 BattleSystem 사용)
-void startNpcThreeVsThreeBattle(vector<PokemonInstance> &playerParty, vector<PokemonInstance> &npcParty)
-{
-    BattleSystem battle(&playerParty, &npcParty, false);
-    battle.startBattle(nullptr);
+namespace {
+int resolveMaxPp(const Skill& skill) {
+    if (skill.name.empty()) return 0;
+    Skill master = getSkillData(skill.name);
+    return (master.pp > 0) ? master.pp : std::max(skill.pp, 0);
+}
+} // namespace
+
+void healPlayerPartyFull(std::vector<PokemonInstance>& playerParty) {
+    for (auto& mon : playerParty) {
+        mon.currentHp = mon.getMaxHp();
+        for (int s = 0; s < 4; ++s) {
+            if (!mon.skillSet[s].name.empty()) {
+                mon.skillSet[s].pp = resolveMaxPp(mon.skillSet[s]);
+            }
+        }
+    }
+}
+
+void checkHealStationEncounter(int curRow, int curCol,
+                               int healRow, int healCol,
+                               std::vector<PokemonInstance>& playerParty) {
+    if (curRow != healRow || curCol != healCol) {
+        return;
+    }
+
+    char choice = 'n';
+    std::cout << "\n파티의 포켓몬들을 모두 회복하시겠습니까? [y/n]: ";
+    std::cin >> choice;
+
+    if (choice == 'y' || choice == 'Y') {
+        healPlayerPartyFull(playerParty);
+        std::cout << "[회복 완료] 파티 포켓몬의 HP와 장착 스킬 PP가 모두 회복되었습니다!\n";
+        system("pause");
+    }
+    // 'n' 또는 그 외 입력 시 아무 이벤트 없이 복귀
+}
+
+//ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
+//보스전
+namespace {
+
+Skill resolveBossSkill(const std::string& skillName, const std::string& fallbackType) {
+    Skill sk = getSkillData(skillName);
+    if (sk.name.empty() || sk.name == "알수없음") {
+        sk = Skill{skillName, fallbackType, "physical", 80, 15, 0, 0};
+    }
+    return sk;
+}
+
+PokemonInstance makeBossPokemon(const std::string& name,
+                                const std::array<std::pair<std::string, std::string>, 4>& moves) {
+    PokemonInstance mon(name, 50);
+    for (int i = 0; i < 4; ++i) {
+        mon.skillSet[i] = resolveBossSkill(moves[i].first, moves[i].second);
+    }
+    mon.currentHp = mon.getMaxHp();
+    return mon;
+}
+
+std::vector<PokemonInstance> createBossParty() {
+    std::vector<PokemonInstance> bossParty;
+
+    bossParty.push_back(makeBossPokemon("윈디", {
+        std::make_pair("플레어드라이브", "불꽃"),
+        std::make_pair("신속", "노말"),
+        std::make_pair("인파이트", "격투"),
+        std::make_pair("번개엄니", "전기")
+    }));
+
+    bossParty.push_back(makeBossPokemon("킹드라", {
+        std::make_pair("용성군", "드래곤"),
+        std::make_pair("파도타기", "물"),
+        std::make_pair("냉동빔", "얼음"),
+        std::make_pair("깨트리기", "격투")
+    }));
+
+    bossParty.push_back(makeBossPokemon("메타그로스", {
+        std::make_pair("코멧펀치", "강철"),
+        std::make_pair("지진", "땅"),
+        std::make_pair("불릿펀치", "강철"),
+        std::make_pair("사념의 박치기", "에스퍼")
+    }));
+
+    return bossParty;
+}
+
+void applyTemporaryLevel50(std::vector<PokemonInstance>& party) {
+    for (auto& mon : party) {
+        mon.setTemporaryLevel(50);
+        mon.currentHp = mon.getMaxHp();
+        for (int s = 0; s < 4; ++s) {
+            if (!mon.skillSet[s].name.empty()) {
+                Skill master = getSkillData(mon.skillSet[s].name);
+                if (!master.name.empty() && master.name != "알수없음" && master.pp > 0) 
+                    mon.skillSet[s].pp = master.pp;
+            }
+        }
+    }
+}
+
+} // namespace
+
+bool runBossBattle3v3(std::vector<PokemonInstance>& playerParty,
+                      std::vector<PokemonInstance>& pcBox) {
+    if (playerParty.empty()) {
+        std::cout << "파티에 보스전에 나갈 포켓몬이 없습니다!\n";
+        system("pause");
+        return false;
+    }
+
+    // 1. 전투 전 파티 상태 백업(레벨/스탯/HP/PP 임시 보정 원복용)
+    std::vector<PokemonInstance> snapshot = playerParty;
+
+    // 2. 플레이어 파티 Lv.50 임시 보정
+    applyTemporaryLevel50(playerParty);
+
+    // 3. 보스 3마리 구성 및 배틀 실행
+    std::vector<PokemonInstance> bossParty = createBossParty();
+    bool captured = false;
+    bool wonBattle = false;
+
+    BattleSystem battle(&playerParty, &bossParty, false);
+    battle.startBattle(&pcBox, &captured, &wonBattle);
+
+    // 4. 원래 파티 상태 복원
+    playerParty = snapshot;
+
+    if (!wonBattle) {
+        std::cout << "\n좀 더 연습해서 오라고. 하하\n";
+        system("pause");
+        return false;
+    }
+
+    return true;
+}
+
+bool checkBossEncounter(int curRow, int curCol,
+                        int bossRow, int bossCol,
+                        std::vector<PokemonInstance>& playerParty,
+                        std::vector<PokemonInstance>& pcBox) {
+    if (curRow != bossRow || curCol != bossCol) {
+        return false;
+    }
+
+    char choice = 'n';
+    std::cout << "\n준비됐나, 애송이?\n [보스전] 도전하시겠습니까? [y/n]: ";
+    std::cin >> choice;
+
+    if (choice != 'y' && choice != 'Y') {
+        return false;
+    }
+
+    return runBossBattle3v3(playerParty, pcBox);
 }

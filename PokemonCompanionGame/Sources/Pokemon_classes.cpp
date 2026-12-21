@@ -70,6 +70,15 @@ PokemonData getPokemonMasterData(const string &name)
     if (name == "맘모꾸리")
         return PokemonData{"맘모꾸리", {"얼음", "땅"}, 110, 130, 80, 80, 0, "", true};
 
+    
+    //보스파티
+    if (name == "메타그로스")
+        return PokemonData{"메타그로스", {"강철", "에스퍼"}, 340, 135, 130, 70, 0, "", true};
+    if (name == "윈디")
+        return PokemonData{"윈디", {"불꽃"}, 300, 110, 80, 95, 0, "", true};
+    if (name == "킹드라")
+        return PokemonData{"킹드라", {"물", "드래곤"}, 275, 95, 95, 85, 0, "", true};
+
     return PokemonData{name, {"노말"}, 25, 10, 10, 10, 0, "", true};
 }
 
@@ -248,3 +257,24 @@ void PokemonInstance::changeSkillMenu()
     skillSet[slotChoice - 1] = {selectedSkillName, "속성", "", 60, 20, 0, 0};
     cout << "성공적으로 [" << selectedSkillName << "]을(를) " << slotChoice << "번 슬롯에 장착했습니다!\n";
 };
+
+void PokemonInstance::setTemporaryLevel(int targetLevel) {
+    if (targetLevel < 1) targetLevel = 1;
+
+    if (level < targetLevel) {
+        applyLevelUpGrowth(targetLevel - level);
+        return;
+    }
+
+    if (level > targetLevel) {
+        int diff = level - targetLevel;
+        level = targetLevel;
+        baseData.baseHp  = std::max(1, baseData.baseHp  - 5 * diff);
+        baseData.baseAtk = std::max(1, baseData.baseAtk - 2 * diff);
+        baseData.baseDef = std::max(1, baseData.baseDef - 2 * diff);
+        baseData.baseSpd = std::max(1, baseData.baseSpd - 2 * diff);
+        if (currentHp > getMaxHp()) {
+            currentHp = getMaxHp();
+        }
+    }
+}
